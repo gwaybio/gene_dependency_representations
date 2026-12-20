@@ -2,8 +2,6 @@
 
 This module generates publication summary figures for the Largaespada lab *NF1* / *SUZ12* malignant peripheral nerve sheath tumor (MPNST) CRISPR knockout screen, synthesizing the BioBombe encoding ([8.apply-biobombe-new-data](../8.apply-biobombe-new-data/)) and connectivity search + PRISM drug correlation analyses ([9.network-projection](../9.network-projection/)).
 
-Draft legends for the figures below live in [figure_legends.md](figure_legends.md).
-
 ## Figure 1: workflow overview
 
 ![Workflow overview: 8 peripheral nerve, Schwann cell, and MPNST cell line models spanning increasing NF1 and SUZ12 mutation severity undergo a genome-wide CRISPR gene dependency assay, are normalized and aligned with Chronos to DepMap 24Q2, encoded with the pretrained BioBombe model into gene process dependencies, and interpreted via Reactome/CORUM connectivity search, PRISM drug viability correlation, and single-gene comparisons to nominate potential new targets and cytotoxic drugs for NF1](visualize/figure_1_workflow.png)
