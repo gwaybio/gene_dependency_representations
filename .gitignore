@@ -18,3 +18,5 @@ __pycache__
 *.egg-info
 .ruff_cache
 *.pyc
+10.mpnst-summary-figures/visualize/panels/
+10.mpnst-summary-figures/Rplots.pdf

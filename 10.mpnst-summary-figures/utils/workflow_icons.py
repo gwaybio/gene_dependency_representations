@@ -158,8 +158,10 @@ def draw_schwann_cell_icon(ax, cx, cy, scale=1.0, z=5):
     def rot(px, py):
         return (cx + (px * ca - py * sa) * s, cy + (px * sa + py * ca) * s)
 
+    # The axon the cell wraps is drawn neutral so the amber belongs to the
+    # Schwann cell itself: amber is this module's Schwann-cell colour.
     p0, p1 = rot(-4.0, 0.0), rot(4.0, 0.0)
-    ax.plot([p0[0], p1[0]], [p0[1], p1[1]], color="#f59e0b", lw=2.3, solid_capstyle="round", zorder=z)
+    ax.plot([p0[0], p1[0]], [p0[1], p1[1]], color="#94a3b8", lw=2.3, solid_capstyle="round", zorder=z)
 
     raw = [
         (-3.6, 0.0), (-2.2, 0.45), (-1.1, 1.55), (0.0, 1.6),
@@ -177,14 +179,14 @@ def draw_schwann_cell_icon(ax, cx, cy, scale=1.0, z=5):
     ax.add_patch(
         mpatches.PathPatch(
             Path([rot(x, y) for x, y in raw], codes),
-            facecolor="#bae6fd",
-            edgecolor=SLATE_BLUE,
+            facecolor=AMBER_LIGHT,
+            edgecolor=AMBER,
             lw=1.35,
             zorder=z + 0.1,
         )
     )
     ax.add_patch(
-        mpatches.Ellipse(rot(0.0, 0.2), 2.1 * s, 1.0 * s, angle=20, facecolor="#0284c7", edgecolor=INK, lw=0.9, zorder=z + 0.2)
+        mpatches.Ellipse(rot(0.0, 0.2), 2.1 * s, 1.0 * s, angle=20, facecolor="#b45309", edgecolor=INK, lw=0.9, zorder=z + 0.2)
     )
 
 

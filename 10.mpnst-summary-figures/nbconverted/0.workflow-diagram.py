@@ -3,7 +3,7 @@
 
 # # Workflow diagram: NF1 / MPNST CRISPR screen, BioBombe, and connectivity search
 # 
-# Generates a clean, one-glance overview (`visualize/workflow_diagram.png` and `.pdf`) answering *What did we do, and what did we find?* using the official BioBombe logo (`assets/biobombe_logo.png`), the Way Lab brand accent (`#BF0A30`), and minimalist vector biological icons (`utils/workflow_icons.py`).
+# Generates a clean, one-glance overview (`visualize/figure_1_workflow.png` and `.pdf`) answering *What did we do, and what did we find?* using the official BioBombe logo (`assets/biobombe_logo.png`), the Way Lab brand accent (`#BF0A30`), and minimalist vector biological icons (`utils/workflow_icons.py`).
 
 # In[1]:
 
@@ -86,14 +86,19 @@ def build_workflow_figure():
     ax.text(3.6, 71.7, "Origin", ha="left", va="center", fontsize=10.2, color=SUB_INK)
     ax.plot([3.6, 24.5], [69.5, 69.5], color="#94a3b8", lw=2.0)
 
-    # Mutation status columns
+    # Mutation status columns. Deliberately a light-to-dark slate ramp, not the
+    # teal / amber / crimson these used to carry: in every other panel of this
+    # module hue means CELL TYPE and shading means mutation burden, and the
+    # cell line names below are now coloured by type. Reusing the three hues
+    # here would put "Schwann cell amber" and "Single-hit amber" in the same
+    # table meaning different things.
     cols = [
-        (33.5, "Wild-type", "NF1+ SUZ12+", TEAL_DARK),
-        (48.8, "Single-hit", "NF1− SUZ12+", AMBER),
-        (64.2, "Double-hit", "NF1− SUZ12−", CORAL),
+        (33.5, "Wild-type", "NF1+ SUZ12+", "#94a3b8"),
+        (48.8, "Single-hit", "NF1− SUZ12+", "#475569"),
+        (64.2, "Double-hit", "NF1− SUZ12−", INK),
     ]
     for cx, ctitle, cmut, ccol in cols:
-        ax.text(cx, 75.0, ctitle, ha="center", va="center", fontsize=11.2, fontweight="bold", color=INK)
+        ax.text(cx, 75.0, ctitle, ha="center", va="center", fontsize=11.2, fontweight="bold", color=ccol)
         ax.text(cx, 71.7, cmut, ha="center", va="center", fontsize=10.0, fontweight="bold", color=ccol)
         ax.plot([cx - 5.8, cx + 5.8], [69.5, 69.5], color=ccol, lw=2.2)
 
@@ -105,34 +110,34 @@ def build_workflow_figure():
     # Row 1: Immortalized peripheral nerve
     r1_y = 60.4
     draw_peripheral_nerve_icon(ax, 6.2, r1_y, scale=1.06, z=5)
-    ax.text(10.0, r1_y + 1.4, "Peripheral nerve", ha="left", va="center", fontsize=11.0, fontweight="bold", color=INK)
+    ax.text(10.0, r1_y + 1.4, "Peripheral nerve", ha="left", va="center", fontsize=11.0, fontweight="bold", color=TEAL_DARK)
     ax.text(10.0, r1_y - 1.7, "Immortalized", ha="left", va="center", fontsize=10.0, color=SUB_INK)
-    ax.text(33.5, r1_y, "iPN1L", ha="center", va="center", fontsize=11.2, fontweight="bold", color=INK)
-    ax.text(48.8, r1_y, "iPN2J", ha="center", va="center", fontsize=11.2, fontweight="bold", color=INK)
-    ax.text(64.2, r1_y, "iPN3D", ha="center", va="center", fontsize=11.2, fontweight="bold", color=INK)
+    ax.text(33.5, r1_y, "iPN1L", ha="center", va="center", fontsize=11.2, fontweight="bold", color=TEAL_DARK)
+    ax.text(48.8, r1_y, "iPN2J", ha="center", va="center", fontsize=11.2, fontweight="bold", color=TEAL_DARK)
+    ax.text(64.2, r1_y, "iPN3D", ha="center", va="center", fontsize=11.2, fontweight="bold", color=TEAL_DARK)
 
     ax.plot([3.6, 70.0], [55.6, 55.6], color="#e2e8f0", lw=1.0)
 
     # Row 2: Immortalized Schwann cell
     r2_y = 50.8
     draw_schwann_cell_icon(ax, 6.2, r2_y, scale=1.06, z=5)
-    ax.text(10.0, r2_y + 1.4, "Schwann cell", ha="left", va="center", fontsize=11.0, fontweight="bold", color=INK)
+    ax.text(10.0, r2_y + 1.4, "Schwann cell", ha="left", va="center", fontsize=11.0, fontweight="bold", color=AMBER)
     ax.text(10.0, r2_y - 1.7, "Immortalized", ha="left", va="center", fontsize=10.0, color=SUB_INK)
-    ax.text(33.5, r2_y, "—", ha="center", va="center", fontsize=12.0, color="#94a3b8", fontweight="bold")
-    ax.text(48.8, r2_y, "iHSC1L_C3", ha="center", va="center", fontsize=10.6, fontweight="bold", color=INK)
-    ax.text(64.2, r2_y, "iHSC1L_F12", ha="center", va="center", fontsize=10.6, fontweight="bold", color=INK)
+    ax.text(33.5, r2_y, "—", ha="center", va="center", fontsize=12.0, color="#cbd5e1", fontweight="bold")
+    ax.text(48.8, r2_y, "iHSC1L_C3", ha="center", va="center", fontsize=10.6, fontweight="bold", color=AMBER)
+    ax.text(64.2, r2_y, "iHSC1L_F12", ha="center", va="center", fontsize=10.6, fontweight="bold", color=AMBER)
 
     ax.plot([3.6, 70.0], [46.0, 46.0], color="#e2e8f0", lw=1.0)
 
     # Row 3: Tumor-derived MPNST
     r3_y = 41.0
     draw_tumor_cluster_icon(ax, 6.2, r3_y, scale=1.08, z=5)
-    ax.text(10.0, r3_y + 1.4, "MPNST", ha="left", va="center", fontsize=11.0, fontweight="bold", color=INK)
+    ax.text(10.0, r3_y + 1.4, "MPNST", ha="left", va="center", fontsize=11.0, fontweight="bold", color=CORAL)
     ax.text(10.0, r3_y - 1.7, "Tumor-derived", ha="left", va="center", fontsize=10.0, color=SUB_INK)
-    ax.text(33.5, r3_y, "STS-26T", ha="center", va="center", fontsize=11.0, fontweight="bold", color=INK)
-    ax.text(48.8, r3_y, "—", ha="center", va="center", fontsize=12.0, color="#94a3b8", fontweight="bold")
-    ax.text(64.2, r3_y + 1.6, "S462", ha="center", va="center", fontsize=11.0, fontweight="bold", color=INK)
-    ax.text(64.2, r3_y - 1.8, "ST88-14", ha="center", va="center", fontsize=11.0, fontweight="bold", color=INK)
+    ax.text(33.5, r3_y, "STS-26T", ha="center", va="center", fontsize=11.0, fontweight="bold", color=CORAL)
+    ax.text(48.8, r3_y, "—", ha="center", va="center", fontsize=12.0, color="#cbd5e1", fontweight="bold")
+    ax.text(64.2, r3_y + 1.6, "S462", ha="center", va="center", fontsize=11.0, fontweight="bold", color=CORAL)
+    ax.text(64.2, r3_y - 1.8, "ST88-14", ha="center", va="center", fontsize=11.0, fontweight="bold", color=CORAL)
 
     # Open whitespace transition 1 -> 2
     draw_clean_arrow(
@@ -404,7 +409,7 @@ def build_workflow_figure():
     draw_clean_arrow(
         ax,
         (162.1, 43.8),
-        (177.0, 32.8),
+        (177.0, 30.8),
         label="Prioritize",
         label_pos=0.38,
         label_offset=(2.2, 3.4),
@@ -412,28 +417,18 @@ def build_workflow_figure():
         fontsize=10.4,
     )
     draw_clean_arrow(
-        ax, (159.5, 16.4), (177.0, 22.8), label="Compare", label_offset=(1.0, -3.3), lw=2.0, fontsize=10.4
+        ax, (159.5, 16.4), (177.0, 21.2), label="Compare", label_offset=(1.0, -3.3), lw=2.0, fontsize=10.4
     )
-    draw_pill_icon(ax, 191.55, 31.6, scale=1.45, angle=26, z=5)
+    draw_pill_icon(ax, 191.55, 29.4, scale=1.45, angle=26, z=5)
     ax.text(
         191.55,
-        21.2,
+        17.8,
         "Potential new\ncytotoxic drugs",
         ha="center",
         va="center",
         fontsize=11.8,
         fontweight="bold",
         color=INK,
-        zorder=5,
-    )
-    ax.text(
-        191.55,
-        13.2,
-        "Compounds killing\nNF1-mutant cells",
-        ha="center",
-        va="center",
-        fontsize=10.1,
-        color=SUB_INK,
         zorder=5,
     )
 
@@ -444,8 +439,8 @@ output_dir = pathlib.Path("visualize")
 output_dir.mkdir(parents=True, exist_ok=True)
 
 fig = build_workflow_figure()
-png_path = output_dir / "workflow_diagram.png"
-pdf_path = output_dir / "workflow_diagram.pdf"
+png_path = output_dir / "figure_1_workflow.png"
+pdf_path = output_dir / "figure_1_workflow.pdf"
 fig.savefig(png_path, dpi=300, bbox_inches="tight", facecolor="#ffffff")
 fig.savefig(pdf_path, bbox_inches="tight", facecolor="#ffffff")
 plt.close(fig)
