@@ -211,6 +211,60 @@ def derive_comparisons(metadata_df):
     return comparisons
 
 
+BETWEEN_TYPE_STRATUM = "between_type"
+
+
+def derive_between_type_comparisons(metadata_df):
+    """
+    The cross-tissue contrasts: every pair of cell types, plus
+    tumor-derived against every non-tumor line pooled. These ask a
+    different question from derive_comparisons() - not "what does losing
+    NF1/SUZ12 change within one tissue" but "what separates one tissue of
+    origin from another" - so they carry their own stratum label,
+    BETWEEN_TYPE_STRATUM, and name the two sides in the marker.
+
+    Mutation status is deliberately NOT controlled for here: with 2-3
+    lines per type there is no cell of the type x severity grid with
+    enough lines to stratify on, so a difference reported here may be a
+    tissue difference, a severity difference, or both. Interpret these
+    alongside the within-type comparisons, which hold tissue fixed.
+    """
+    types = list(dict.fromkeys(metadata_df["type"]))
+    ids_by_type = {
+        cell_type: sorted(metadata_df.loc[metadata_df["type"] == cell_type, "ModelID"])
+        for cell_type in types
+    }
+    comparisons = []
+    for i, pos_type in enumerate(types):
+        for neg_type in types[i + 1:]:
+            comparisons.append({
+                "stratum": BETWEEN_TYPE_STRATUM,
+                "marker": f"{pos_type} vs {neg_type}",
+                "pos_ids": list(ids_by_type[pos_type]),
+                "neg_ids": list(ids_by_type[neg_type]),
+            })
+
+    # The headline contrast: malignant against every non-malignant line.
+    # Skipped when there are only two types, where it would repeat the
+    # pair above under a second name and double-count one split.
+    tumor_type = "tumor_derived"
+    if tumor_type in ids_by_type and len(types) > 2:
+        rest_ids = sorted(
+            model_id
+            for cell_type, model_ids in ids_by_type.items()
+            if cell_type != tumor_type
+            for model_id in model_ids
+        )
+        if rest_ids:
+            comparisons.append({
+                "stratum": BETWEEN_TYPE_STRATUM,
+                "marker": f"{tumor_type} vs rest",
+                "pos_ids": list(ids_by_type[tumor_type]),
+                "neg_ids": rest_ids,
+            })
+    return comparisons
+
+
 def empty_differential_result(d0_values=(2, 4)):
     """
     A zero-row frame with exactly differential_test()'s output columns,

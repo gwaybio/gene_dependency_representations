@@ -26,7 +26,12 @@ sys.path.insert(0, "../8.apply-biobombe-new-data/utils")
 from new_data_annotation import discover_dataset_latent_inputs
 from pinwheel_overlay import plot_overlay_pinwheel, top_feature_union
 from qq_plot import qq_plot_pvalues
-from stats import collect_replicate_groups, derive_comparisons, differential_test
+from stats import (
+    collect_replicate_groups,
+    derive_between_type_comparisons,
+    derive_comparisons,
+    differential_test,
+)
 
 
 def _draw_qq(diff_df, p_col, title, ax):
@@ -129,7 +134,9 @@ def main():
     if not {"SUZ12", "NF1", "type"}.issubset(metadata_df.columns):
         print("Metadata lacks standard SUZ12/NF1/type columns; skipping stratified differential tests.")
         return
-    comparisons = derive_comparisons(metadata_df)
+    # Within-type severity contrasts, then the cross-tissue ones: Module 10's
+    # Figure 3 reports both families side by side.
+    comparisons = derive_comparisons(metadata_df) + derive_between_type_comparisons(metadata_df)
     if not comparisons:
         print("No testable stratified comparisons found in sample metadata; skipping differential tests.")
         return

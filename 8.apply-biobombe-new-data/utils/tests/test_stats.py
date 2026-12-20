@@ -16,6 +16,7 @@ sys.path.insert(0, str(pathlib.Path(__file__).parent.parent))
 from stats import (
     benjamini_hochberg,
     collect_replicate_groups,
+    derive_between_type_comparisons,
     derive_comparisons,
     differential_test,
     empty_differential_result,
@@ -296,3 +297,50 @@ def run_all():
 
 if __name__ == "__main__":
     run_all()
+
+
+def test_derive_between_type_comparisons_on_real_metadata():
+    metadata_df = pd.DataFrame({
+        "ModelID": ["S462", "ST88-14", "STS-26T", "iHSC1L_C3", "iHSC1L_F12", "iPN1L", "iPN2J", "iPN3D"],
+        "SUZ12": ["neg", "neg", "pos", "pos", "neg", "pos", "pos", "neg"],
+        "NF1": ["neg", "neg", "pos", "neg", "neg", "pos", "neg", "neg"],
+        "type": (
+            ["tumor_derived"] * 3
+            + ["immortalized_human_schwann_cell"] * 2
+            + ["immortalized_peripheral_nerve"] * 3
+        ),
+    })
+
+    comparisons = derive_between_type_comparisons(metadata_df)
+
+    # 3 type pairs + the pooled tumor-vs-rest contrast.
+    assert len(comparisons) == 4, comparisons
+    assert {c["stratum"] for c in comparisons} == {"between_type"}
+
+    by_marker = {c["marker"]: c for c in comparisons}
+
+    pair = by_marker["tumor_derived vs immortalized_human_schwann_cell"]
+    assert pair["pos_ids"] == ["S462", "ST88-14", "STS-26T"]
+    assert pair["neg_ids"] == ["iHSC1L_C3", "iHSC1L_F12"]
+
+    rest = by_marker["tumor_derived vs rest"]
+    assert rest["pos_ids"] == ["S462", "ST88-14", "STS-26T"]
+    assert rest["neg_ids"] == ["iHSC1L_C3", "iHSC1L_F12", "iPN1L", "iPN2J", "iPN3D"]
+
+    # Every side has >= 2 lines here, so all of them can carry the shared prior.
+    assert len(collect_replicate_groups(comparisons)) >= 3
+
+
+def test_derive_between_type_comparisons_skips_pooled_contrast_for_two_types():
+    metadata_df = pd.DataFrame({
+        "ModelID": ["a", "b", "c"],
+        "SUZ12": ["pos", "neg", "neg"],
+        "NF1": ["pos", "neg", "neg"],
+        "type": ["tumor_derived", "tumor_derived", "immortalized_peripheral_nerve"],
+    })
+
+    comparisons = derive_between_type_comparisons(metadata_df)
+
+    # With two types the pooled contrast would just repeat the only pair.
+    assert len(comparisons) == 1
+    assert comparisons[0]["marker"] == "tumor_derived vs immortalized_peripheral_nerve"
